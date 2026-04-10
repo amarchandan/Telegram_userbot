@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  userbot:
+    build: .
+    container_name: CylixusUserbot
+    image: cylixus/userbot:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - API_ID=${API_ID}
+      - API_HASH=${API_HASH}
+      - SESSION=${SESSION}
+      - DATABASE=${DATABASE}
+    command: python -m pybot
+    working_dir: /app
+    tty: true
+    stdin_open: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - userbot_network
+networks:
+  userbot_network:
+    driver: bridge
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./:/app

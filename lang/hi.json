@@ -1,0 +1,8 @@
+{
+    "alive": "✅ मैं ज़िंदा हूँ!",
+    "set_lang": "✅ भाषा हिंदी में सेट हो गई है।",
+    "set_db": "✅ डेटाबेस {db} पर सेट किया गया।",
+    "invalid_db": "❌ अमान्य डेटाबेस नाम।",
+    "lang_usage": "उपयोग: .lang [en|hi]",
+    "db_usage": "उपयोग: .dbset [mongo|redis|sql]"
+}

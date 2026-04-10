@@ -1,0 +1,15 @@
+{
+    "alive": "✅ I'm alive!",
+    "set_lang": "✅ Language set to English.",
+    "set_db": "✅ Database set to {db}.",
+    "invalid_db": "Invalid database name.",
+    "lang_usage": "Usage: .lang [en|hi]",
+    "db_usage": "Usage: .dbset [mongo|redis|sql]",
+    "db_error": "Database connection error: {}",
+    "not_in_group": "Please run this in a group.",
+    "call_error": "Error: {}",
+    "call_no_participants": "No participants found in the voice chat.",
+    "no_active_voice_chat": "No active voice chat found.",
+    "call_participants": "🎙️ Voice Chat Participants :",
+    "call_participant_error": "⚠️ Voice chat info fetch failed:\n<code>{e}</code>"
+}

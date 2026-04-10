@@ -1,0 +1,8 @@
+dotenv
+https://github.com/amarchandan/pyrogram/archive/main.zip
+redis[hiredis]>=5.0.1
+hiredis>=2.3.0
+pymongo[srv]>=4.6.2
+sqlalchemy>=1.4.0
+apscheduler>=3.11.0
+TgCrypto>=1.2.0
