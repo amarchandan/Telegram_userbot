@@ -1,4 +1,3 @@
-from webbrowser import get
 from pyrogram import Client
 from pyrogram.types import Message
 from pybot import lixdb
