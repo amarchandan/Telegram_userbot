@@ -5,10 +5,9 @@ from pybot import lixdb
 from pybot.core.logger import logger
 from pybot.core.command_handler import get_owner_id
 from pyrogram import Client, raw
-from pyrogram.types import Message
-from pyrogram.errors import FloodWait, RPCError
+from pyrogram.errors import FloodWait, RPCError, UserAlreadyParticipant
 from pyrogram.raw.functions.contacts import Unblock
-
+from pybot.core.state import privileges
 
 Seprate_ = lixdb.get("Seprate_")
 
@@ -134,6 +133,14 @@ async def add_bot_to_log_group(bot: Client, username: str, owner_id: int):
     if not log_chat_id:
         logger.warning("⚠️ No log group found in DB to add the bot to.")
         return
+
+    try:
+        bot_user = await bot.get_users(username)
+        bot_id = bot_user.id
+    except Exception as e:
+        logger.error(f"Unable to resolve bot username @{username}: {e}")
+        return
+
     try:
         invite_link = await bot.export_chat_invite_link(int(log_chat_id))
         await asyncio.sleep(1)
@@ -147,8 +154,38 @@ async def add_bot_to_log_group(bot: Client, username: str, owner_id: int):
 
         await bot.send_message(log_chat_id, f"🔗 Adding @{username} to this group...")
         await asyncio.sleep(1)
-        await bot.join_chat(invite_link)
-        await bot.promote_chat_member(log_chat_id, f"@{username}", can_post_messages=True, can_manage_chat=True)
+
+        already_member = False
+        try:
+            member = await bot.get_chat_member(int(log_chat_id), bot_id)
+            if member.status not in ("left", "kicked"):
+                already_member = True
+        except Exception:
+            already_member = False
+
+        if not already_member:
+            try:
+                await bot.join_chat(invite_link)
+                logger.info(f"Bot joined log group {log_chat_id}")
+            except UserAlreadyParticipant:
+                logger.info(f"Bot is already a participant in log group {log_chat_id}")
+            except RPCError as e:
+                if "USER_ALREADY_PARTICIPANT" in str(e):
+                    logger.info(f"Bot is already a participant in log group {log_chat_id}")
+                else:
+                    raise
+            try:
+                await bot.promote_chat_member(
+                    chat_id=log_chat_id,
+                    user_id=bot_id,
+                    privileges=privileges
+                )
+                print("✅ User promoted!")
+        
+            except Exception as e:
+                await print(f"ERROR:- {e}")
+
+
         logger.info(f"✅ Bot added and promoted in log group {log_chat_id}")
     except Exception as e:
         logger.warning(f"Couldn't add/promote bot to log group {log_chat_id}: {e}")

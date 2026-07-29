@@ -1,12 +1,6 @@
-import os
-import sys
+from pyrogram import Client
+
 def pyro_session():
-    try:
-        from pyrogram import Client
-    except BaseException:
-        print("Installing Pyrogram...")
-        os.system("pip install pyrogram tgcrypto")
-        from pyrogram import Client
     try:
         with Client(name="cylix", api_id=12799559, api_hash='077254e69d93d08357f25bb5f4504580', in_memory=True) as pyro:
             ss = pyro.export_session_string()

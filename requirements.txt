@@ -1,5 +1,5 @@
 dotenv
-https://github.com/amarchandan/pyrogram/archive/main.zip
+kurigram
 redis[hiredis]>=5.0.1
 hiredis>=2.3.0
 pymongo[srv]>=4.6.2

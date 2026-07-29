@@ -2,6 +2,7 @@ from pyrogram import Client, filters
 from pyrogram.types import Message
 from pybot import lixdb
 from pybot.core.command_handler import command
+from pybot.core.logger import logger
 
 DEFAULT_COLLECTION = "key_value"
 

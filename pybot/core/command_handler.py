@@ -3,7 +3,7 @@ from pyrogram.types import Message
 from pyrogram.handlers import MessageHandler
 from config import COMMAND_PREFIXES
 from pybot.core import logger
-from pybot.core.state import command_registry, pending_handlers
+from pybot.core.state import command_registry
 from pybot.core.lang_manager import get_string
 from pybot import lixdb
 
@@ -35,15 +35,17 @@ def command(cmd: str, *, allow_sudo=False, description="", usage=""):
             "usage": usage,
             "handler": wrapper
         })
-        pending_handlers.append((cmd, wrapper, allow_sudo))
         return wrapper
     return decorator
 
 def bind_handlers(clients):
+    if not isinstance(clients, (list, tuple)):
+        clients = [clients]
+
     for client in clients:
-        for cmd, handler, allow_sudo in pending_handlers:
-            cmd_filter = filters.command(cmd, prefixes=COMMAND_PREFIXES)
-            client.add_handler(MessageHandler(handler, cmd_filter))
+        for command_info in command_registry:
+            cmd_filter = filters.command(command_info["cmd"], prefixes=COMMAND_PREFIXES)
+            client.add_handler(MessageHandler(command_info["handler"], cmd_filter))
 
 def get_user_lang(message) -> str:
     user_id = message.from_user.id
@@ -64,27 +66,20 @@ async def lang_text(message, key: str) -> str:
 
 async def setup_commands(client: Client):
     for cmd_info in command_registry:
-        cmd = cmd_info["cmd"]
-        handler = cmd_info["handler"]
-        allow_sudo = cmd_info["allow_sudo"]
-        description = cmd_info["description"]
-        usage = cmd_info["usage"]
-
-        if allow_sudo:
+        if cmd_info["allow_sudo"]:
             SUDO_USERS.append(await get_owner_id(client))
+        logger.info(
+            f"Command '{cmd_info['cmd']}' registered with description: {cmd_info['description']} "
+            f"and usage: {cmd_info['usage']}"
+        )
 
-        client.add_handler(MessageHandler(handler, filters.command(cmd, prefixes=COMMAND_PREFIXES)))
-        logger.info(f"Command '{cmd}' registered with description: {description} and usage: {usage}")
-        
 async def setup(client: Client):
     await setup_commands(client)
     bind_handlers([client])
     logger.info("Command handlers and language manager initialized.")
 
 async def reload_commands(client: Client):
-    global command_registry, pending_handlers, SUDO_USERS
-    command_registry = []
-    pending_handlers = []
+    global SUDO_USERS
     SUDO_USERS = []
     await setup_commands(client)
     bind_handlers([client])

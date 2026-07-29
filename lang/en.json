@@ -11,5 +11,6 @@
     "call_no_participants": "No participants found in the voice chat.",
     "no_active_voice_chat": "No active voice chat found.",
     "call_participants": "🎙️ Voice Chat Participants :",
-    "call_participant_error": "⚠️ Voice chat info fetch failed:\n<code>{e}</code>"
+    "call_participant_error": "⚠️ Voice chat info fetch failed:\n<code>{e}</code>",
+    "ping": "PONG\n Alive"
 }
